@@ -2,6 +2,7 @@ import streamlit as st
 import os
 import joblib
 import warnings
+import pickle
 
 warnings.filterwarnings('ignore')
 
@@ -14,23 +15,45 @@ MODEL_PATH = os.path.abspath(os.path.join(CURRENT_DIR, '..', '..', 'utils', 'hou
 def load_house_model():
     """Load the house price prediction model with error handling"""
     try:
-        model = joblib.load(MODEL_PATH)
-        return model
+        if not os.path.exists(MODEL_PATH):
+            st.warning(f"Model file not found at: {MODEL_PATH}")
+            return None
+            
+        try:
+            model = joblib.load(MODEL_PATH)
+            st.success("Model loaded successfully!")
+            return model
+        except Exception as e:
+            st.warning(f"Joblib loading failed: {str(e)[:100]}")
+            st.info("Attempting alternative loading method...")
+            try:
+                with open(MODEL_PATH, 'rb') as f:
+                    model = pickle.load(f)
+                st.success("Model loaded with alternative method!")
+                return model
+            except:
+                return None
     except Exception as e:
-        st.error(f"⚠️ Error loading model: {str(e)[:100]}")
-        st.info("The model file may be incompatible with the current environment. Please retrain the model.")
+        st.warning(f"Error: {str(e)[:200]}")
         return None
 
 model = load_house_model()
 
-def predict(data):
-    return model.predict([data])[0]
-
 st.title("🏠 House Price Prediction App")
 
 if model is None:
-    st.error("❌ Model could not be loaded. Predictions unavailable.")
+    st.error("Model could not be loaded.")
+    st.info("""
+    **Issue:** Model file missing or incompatible
+    
+    **Solutions:**
+    1. Ensure model exists at: utils/house_price_model.pkl
+    2. Retrain with current environment
+    """)
     st.stop()
+
+def predict(data):
+    return model.predict([data])[0]
 
 # Collect input from user
 bedrooms = st.number_input("Bedrooms", 1, 10, 3)
@@ -57,6 +80,13 @@ if st.button("Predict Price"):
 
     try:
         predicted_price = predict(data)
-        st.success(f"🏡 Predicted House Price: ${predicted_price:,.2f}")
+        st.success(f"Predicted House Price: ${predicted_price:,.2f}")
+        
+        with st.expander("Details"):
+            st.write(f"Bedrooms: {bedrooms}")
+            st.write(f"Bathrooms: {bathrooms}")
+            st.write(f"Living Area (sqft): {sqft_living}")
+            st.write(f"Grade: {grade}")
     except Exception as e:
-        st.error(f"Prediction failed: {e}")
+        st.error(f"Prediction failed: {str(e)}")
+        st.info("Check that all inputs are valid.")

@@ -1,20 +1,22 @@
-# Frontend & Predictions (Streamlit Primary)
-streamlit>=1.28.0
-scikit-learn>=1.3.0
-pandas>=2.0.0
-numpy>=1.24.0
-joblib>=1.3.0
-requests>=2.31.0
+# Core ML & Streamlit
+numpy==1.24.3
+pandas==2.1.3
+scikit-learn==1.3.2
+joblib==1.3.2
+streamlit==1.28.1
 
-# FastAPI Backend (Optional - only if running uvicorn locally)
-fastapi>=0.104.0
-uvicorn>=0.24.0
+# API & Backend
+fastapi==0.104.1
+uvicorn==0.24.0
+requests==2.31.0
 
-# Database (Optional)
-sqlmodel>=0.0.24
-SQLAlchemy>=2.0.0
-pydantic>=2.0.0
+# Database
+sqlmodel==0.0.24
+SQLAlchemy==2.0.41
+pydantic==2.11.5
 
-# Supporting packages
-python-multipart>=0.0.6
-protobuf>=3.20.0
+# Supporting
+python-multipart==0.0.6
+protobuf==4.24.1
+greenlet==3.2.3
+typing-extensions==4.14.0

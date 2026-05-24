@@ -1,0 +1,29 @@
+[app]
+title = "ML Prediction Dashboard"
+
+[client]
+showErrorDetails = false
+toolbarMode = "minimal"
+
+[logger]
+level = "info"
+
+[server]
+port = 8501
+maxUploadSize = 200
+headless = true
+runOnSave = true
+
+[browser]
+gatherUsageStats = false
+
+# Streamlit Cloud specific settings
+[deployment]
+runOnSave = true
+
+[theme]
+primaryColor = "#FF6B6B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F5F5"
+textColor = "#2C3E50"
+font = "sans serif"

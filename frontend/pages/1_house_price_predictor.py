@@ -1,17 +1,36 @@
 import streamlit as st
 import os
 import joblib
+import warnings
 
-# Get the absolute path of the current file (2_churn_predictor.py)
+warnings.filterwarnings('ignore')
+
+# Get the absolute path of the current file
 CURRENT_DIR = os.path.dirname(__file__)
 MODEL_PATH = os.path.abspath(os.path.join(CURRENT_DIR, '..', '..', 'utils', 'house_price_model.pkl'))
 
-model = joblib.load(MODEL_PATH)
+# Load model with caching and error handling
+@st.cache_resource
+def load_house_model():
+    """Load the house price prediction model with error handling"""
+    try:
+        model = joblib.load(MODEL_PATH)
+        return model
+    except Exception as e:
+        st.error(f"⚠️ Error loading model: {str(e)[:100]}")
+        st.info("The model file may be incompatible with the current environment. Please retrain the model.")
+        return None
+
+model = load_house_model()
 
 def predict(data):
     return model.predict([data])[0]
 
 st.title("🏠 House Price Prediction App")
+
+if model is None:
+    st.error("❌ Model could not be loaded. Predictions unavailable.")
+    st.stop()
 
 # Collect input from user
 bedrooms = st.number_input("Bedrooms", 1, 10, 3)

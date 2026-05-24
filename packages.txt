@@ -1,0 +1,7 @@
+build-essential
+gcc
+g++
+gfortran
+libopenblas-dev
+liblapack-dev
+libatlas-base-dev

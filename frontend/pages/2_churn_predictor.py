@@ -2,15 +2,33 @@ import streamlit as st
 import pandas as pd
 import joblib
 import os
+import warnings
+
+warnings.filterwarnings('ignore')
 
 # Paths
 CURRENT_DIR = os.path.dirname(__file__)
 MODEL_PATH = os.path.abspath(os.path.join(CURRENT_DIR, '..', '..', 'utils', 'customer_churn.pkl'))
 
-# Load pipeline model
-model = joblib.load(MODEL_PATH)
+# Load pipeline model with caching
+@st.cache_resource
+def load_churn_model():
+    """Load the churn prediction model with error handling"""
+    try:
+        model = joblib.load(MODEL_PATH)
+        return model
+    except Exception as e:
+        st.error(f"⚠️ Error loading model: {str(e)[:100]}")
+        st.info("The model file may be incompatible with the current environment. Please retrain the model.")
+        return None
+
+model = load_churn_model()
 
 st.title("📉 Customer Churn Prediction App")
+
+if model is None:
+    st.error("❌ Model could not be loaded. Predictions unavailable.")
+    st.stop()
 
 # Required features only
 user_contract = st.selectbox("Contract Type", ["Month-to-month", "One year", "Two year"])
